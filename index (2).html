@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Horizontal Step Progress</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .progress-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 50px 40px;
+      box-shadow: 
+        0 25px 50px rgba(0, 0, 0, 0.15),
+        0 1px 0 rgba(255, 255, 255, 0.8) inset;
+      max-width: 900px;
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+    
+    .main-title {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    
+    .subtitle {
+      font-size: 16px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    
+    .step-progress {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 40px 0;
+      padding: 0 20px;
+    }
+    
+    .progress-line {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 2px;
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 2px;
+      transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      width: 0%;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transform: translateX(-100%);
+      animation: shine 2s infinite;
+    }
+    
+    @keyframes shine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      padding: 20px 15px;
+      border-radius: 16px;
+      background: transparent;
+    }
+    
+    .step:hover {
+      background: rgba(102, 126, 234, 0.05);
+      transform: translateY(-3px);
+    }
+    
+    .step-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      position: relative;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      background: #ffffff;
+      border: 4px solid #e2e8f0;
+      color: #94a3b8;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    
+    .step-number {
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    .step-check {
+      position: absolute;
+      font-size: 24px;
+      color: #ffffff;
+      opacity: 0;
+      transform: scale(0) rotate(180deg);
+      transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    .step-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #475569;
+      text-align: center;
+      margin-bottom: 6px;
+      transition: all 0.3s ease;
+    }
+    
+    .step-description {
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+      max-width: 120px;
+      line-height: 1.4;
+      transition: all 0.3s ease;
+    }
+    
+    /* Step States */
+    .step.pending .step-circle {
+      background: #ffffff;
+      border-color: #e2e8f0;
+      color: #94a3b8;
+    }
+    
+    .step.active .step-circle {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-color: #667eea;
+      color: #ffffff;
+      box-shadow: 
+        0 8px 30px rgba(102, 126, 234, 0.4),
+        0 0 0 0 rgba(102, 126, 234, 0.4);
+      animation: pulse-glow 2s infinite;
+    }
+    
+    .step.active .step-label {
+      color: #667eea;
+      font-weight: 700;
+    }
+    
+    .step.active .step-description {
+      color: #667eea;
+    }
+    
+    .step.completed .step-circle {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+      box-shadow: 0 6px 25px rgba(16, 185, 129, 0.3);
+    }
+    
+    .step.completed .step-number {
+      opacity: 0;
+      transform: scale(0) rotate(-180deg);
+    }
+    
+    .step.completed .step-check {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+    
+    .step.completed .step-label {
+      color: #059669;
+      font-weight: 700;
+    }
+    
+    .step.completed .step-description {
+      color: #047857;
+    }
+    
+    @keyframes pulse-glow {
+      0% {
+        box-shadow: 
+          0 8px 30px rgba(102, 126, 234, 0.4),
+          0 0 0 0 rgba(102, 126, 234, 0.4);
+      }
+      70% {
+        box-shadow: 
+          0 8px 30px rgba(102, 126, 234, 0.4),
+          0 0 0 20px rgba(102, 126, 234, 0);
+      }
+      100% {
+        box-shadow: 
+          0 8px 30px rgba(102, 126, 234, 0.4),
+          0 0 0 0 rgba(102, 126, 234, 0);
+      }
+    }
+    
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 30px 0;
+      padding: 0 20px;
+    }
+    
+    .progress-text {
+      font-size: 14px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    
+    .progress-percentage {
+      font-size: 18px;
+      font-weight: 700;
+      color: #667eea;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 50px;
+    }
+    
+    .btn {
+      padding: 16px 32px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      position: relative;
+      overflow: hidden;
+      min-width: 120px;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .btn:hover:not(:disabled)::before {
+      left: 100%;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #ffffff;
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-secondary {
+      background: rgba(100, 116, 139, 0.1);
+      color: #64748b;
+      border: 2px solid rgba(226, 232, 240, 0.8);
+      backdrop-filter: blur(10px);
+    }
+    
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(100, 116, 139, 0.15);
+      color: #475569;
+      border-color: #cbd5e0;
+      transform: translateY(-2px);
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+    
+    .step-counter {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .progress-container {
+        padding: 40px 25px;
+        margin: 10px;
+      }
+      
+      .main-title {
+        font-size: 24px;
+      }
+      
+      .step {
+        padding: 15px 10px;
+      }
+      
+      .step-circle {
+        width: 50px;
+        height: 50px;
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+      
+      .step-label {
+        font-size: 13px;
+      }
+      
+      .step-description {
+        font-size: 11px;
+        max-width: 100px;
+      }
+      
+      .controls {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      .btn {
+        width: 100%;
+      }
+    }
+    
+    @media (max-width: 600px) {
+      .step-progress {
+        padding: 0 10px;
+      }
+      
+      .step {
+        padding: 12px 5px;
+      }
+      
+      .step-circle {
+        width: 45px;
+        height: 45px;
+        font-size: 14px;
+      }
+      
+      .step-description {
+        display: none;
+      }
+      
+      .progress-info {
+        padding: 0 10px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .step-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 12px;
+        border-width: 3px;
+      }
+      
+      .step-label {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-container">
+    <div class="header">
+      <h1 class="main-title">Setup Wizard</h1>
+      <p class="subtitle">Complete your account setup in 4 easy steps</p>
+    </div>
+    
+    <div class="step-progress">
+      <div class="progress-line">
+        <div class="progress-fill"></div>
+      </div>
+      
+      <div class="step active" data-step="1">
+        <div class="step-circle">
+          <span class="step-number">1</span>
+          <span class="step-check">✓</span>
+        </div>
+        <div class="step-label">Account Details</div>
+        <div class="step-description">Enter your basic information</div>
+      </div>
+      
+      <div class="step pending" data-step="2">
+        <div class="step-circle">
+          <span class="step-number">2</span>
+          <span class="step-check">✓</span>
+        </div>
+        <div class="step-label">Verification</div>
+        <div class="step-description">Verify your email address</div>
+      </div>
+      
+      <div class="step pending" data-step="3">
+        <div class="step-circle">
+          <span class="step-number">3</span>
+          <span class="step-check">✓</span>
+        </div>
+        <div class="step-label">Preferences</div>
+        <div class="step-description">Choose your settings</div>
+      </div>
+      
+      <div class="step pending" data-step="4">
+        <div class="step-circle">
+          <span class="step-number">4</span>
+          <span class="step-check">✓</span>
+        </div>
+        <div class="step-label">Complete</div>
+        <div class="step-description">Review and finish</div>
+      </div>
+    </div>
+    
+    <div class="progress-info">
+      <span class="progress-text">Step 1 of 4</span>
+      <span class="progress-percentage">25%</span>
+    </div>
+    
+    <div class="controls">
+      <button class="btn btn-secondary" id="prevBtn">Previous</button>
+      <button class="btn btn-primary" id="nextBtn">Continue</button>
+    </div>
+    
+    <div class="step-counter">Click on any step to jump to it</div>
+  </div>
+
+  <script>
+    class HorizontalStepProgress {
+      constructor() {
+        this.currentStep = 1;
+        this.totalSteps = 4;
+        this.steps = document.querySelectorAll('.step');
+        this.progressFill = document.querySelector('.progress-fill');
+        this.progressText = document.querySelector('.progress-text');
+        this.progressPercentage = document.querySelector('.progress-percentage');
+        this.prevBtn = document.getElementById('prevBtn');
+        this.nextBtn = document.getElementById('nextBtn');
+        
+        this.init();
+      }
+      
+      init() {
+        // Add click listeners to steps
+        this.steps.forEach((step, index) => {
+          step.addEventListener('click', () => {
+            this.goToStep(index + 1);
+          });
+        });
+        
+        // Add button listeners
+        this.prevBtn.addEventListener('click', () => this.previousStep());
+        this.nextBtn.addEventListener('click', () => this.nextStep());
+        
+        this.updateDisplay();
+      }
+      
+      goToStep(stepNumber) {
+        if (stepNumber >= 1 && stepNumber <= this.totalSteps) {
+          this.currentStep = stepNumber;
+          this.updateDisplay();
+        }
+      }
+      
+      nextStep() {
+        if (this.currentStep < this.totalSteps) {
+          this.currentStep++;
+          this.updateDisplay();
+        }
+      }
+      
+      previousStep() {
+        if (this.currentStep > 1) {
+          this.currentStep--;
+          this.updateDisplay();
+        }
+      }
+      
+      updateDisplay() {
+        // Update step states
+        this.steps.forEach((step, index) => {
+          const stepNumber = index + 1;
+          step.className = 'step';
+          
+          if (stepNumber < this.currentStep) {
+            step.classList.add('completed');
+          } else if (stepNumber === this.currentStep) {
+            step.classList.add('active');
+          } else {
+            step.classList.add('pending');
+          }
+        });
+        
+        // Update progress fill
+        const progressPercentage = ((this.currentStep - 1) / (this.totalSteps - 1)) * 100;
+        this.progressFill.style.width = `${progressPercentage}%`;
+        
+        // Update progress text
+        this.progressText.textContent = `Step ${this.currentStep} of ${this.totalSteps}`;
+        this.progressPercentage.textContent = `${Math.round((this.currentStep / this.totalSteps) * 100)}%`;
+        
+        // Update buttons
+        this.prevBtn.disabled = this.currentStep === 1;
+        this.nextBtn.disabled = this.currentStep === this.totalSteps;
+        
+        if (this.currentStep === this.totalSteps) {
+          this.nextBtn.textContent = 'Finish Setup';
+        } else {
+          this.nextBtn.textContent = 'Continue';
+        }
+      }
+    }
+    
+    // Initialize the component
+    document.addEventListener('DOMContentLoaded', () => {
+      new HorizontalStepProgress();
+    });
+  </script>
+</body>
+</html>
